@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Meeting {
+  id           String    @id @default(uuid())
+  title        String?
+  createdAt    DateTime  @default(now())
+  language     String?
+  participants Json?
+  status       String    @default("ongoing")
+  segments     Segment[]
+}
+
+model Segment {
+  id          String   @id @default(uuid())
+  meetingId   String
+  meeting     Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  rawText     String
+  cleanText   String?
+  autoLabel   String?
+  userLabel   String?
+  summary     String?
+  vector      Json?
+  status      String   @default("kept")
+  createdAt   DateTime @default(now())
+}
+
+model ExportLog {
+  id        String   @id @default(uuid())
+  meetingId String?
+  segmentId String?
+  target    String
+  payload   Json?
+  status    String
+  error     String?
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,103 @@
+{
+    "name": "LIA - Create GitHub Issue",
+    "nodes": [
+        {
+            "parameters": {
+                "path": "lia-action",
+                "httpMethod": "POST",
+                "responseMode": "responseNode",
+                "options": {}
+            },
+            "name": "Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                260,
+                280
+            ],
+            "webhookId": "lia-action-webhook"
+        },
+        {
+            "parameters": {
+                "authentication": "oAuth2",
+                "resource": "issue",
+                "operation": "create",
+                "owner": {
+                    "__rl": true,
+                    "value": "={{$json.action.payload.owner}}",
+                    "mode": "name"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "={{$json.action.payload.repository}}",
+                    "mode": "name"
+                },
+                "title": "={{$json.action.payload.title}}",
+                "body": "={{$json.action.payload.body}}",
+                "labels": {
+                    "__rl": true,
+                    "value": "={{$json.action.payload.labels}}",
+                    "mode": "list"
+                }
+            },
+            "name": "GitHub",
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1,
+            "position": [
+                680,
+                280
+            ],
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "1",
+                    "name": "GitHub OAuth2 account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "respondWith": "json",
+                "responseBody": "={{ { \"success\": true, \"issue_url\": $json.html_url } }}"
+            },
+            "name": "Respond to Webhook",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1,
+            "position": [
+                900,
+                280
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "GitHub",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "GitHub": {
+            "main": [
+                [
+                    {
+                        "node": "Respond to Webhook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {},
+    "versionId": "1",
+    "id": "1",
+    "meta": {
+        "instanceId": "lia-instance"
+    },
+    "tags": []
+}

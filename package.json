@@ -1,0 +1,23 @@
+{
+    "name": "lia-monorepo",
+    "private": true,
+    "version": "0.1.0",
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
+    "scripts": {
+        "dev:backend": "pnpm --filter @lia/backend dev",
+        "dev:agent": "pnpm --filter @lia/agent dev",
+        "dev:frontend": "pnpm --filter @lia/frontend dev",
+        "dev": "concurrently \"pnpm dev:backend\" \"pnpm dev:agent\" \"pnpm dev:frontend\"",
+        "build": "pnpm -r build",
+        "build:backend": "pnpm --filter @lia/backend build",
+        "build:agent": "pnpm --filter @lia/agent build",
+        "build:frontend": "pnpm --filter @lia/frontend build"
+    },
+    "devDependencies": {
+        "concurrently": "^8.0.0",
+        "pnpm": "^8.0.0"
+    }
+}
